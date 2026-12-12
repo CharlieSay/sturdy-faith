@@ -102,13 +102,7 @@ private struct TodayHeader: View {
     }
 
     /// The practice day's own date ("THU 10 DEC"), not the wall clock: before 04:00 they differ.
-    private var dateLine: String {
-        let parse = Date.ISO8601FormatStyle(timeZone: .gmt).year().month().day()
-        guard let date = try? Date(day.id, strategy: parse) else { return day.id }
-        var style = Date.FormatStyle.dateTime.weekday(.abbreviated).day().month(.abbreviated)
-        style.timeZone = .gmt
-        return date.formatted(style).uppercased()
-    }
+    private var dateLine: String { DayLabel.text(for: day.id) }
 }
 
 /// The first verse of today's chapter, from the bundled BSB.

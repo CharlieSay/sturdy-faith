@@ -9,6 +9,9 @@ struct RootView: View {
             Tab("Study", systemImage: "book.closed") {
                 NavigationStack { StudyHomeView() }
             }
+            Tab("Journal", systemImage: "text.book.closed") {
+                NavigationStack { JournalView() }
+            }
         }
         .tint(Theme.accent)
     }
