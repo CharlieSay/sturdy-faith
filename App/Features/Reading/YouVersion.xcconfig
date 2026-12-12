@@ -1,0 +1,7 @@
+// Base config for the app target (wired in project.yml). Committed; holds no secret.
+// YVP_APP_KEY ends up in Info.plist as YVPAppKey. Empty means BSB only.
+YVP_APP_KEY =
+
+// Optional: the real key lives in the gitignored Secrets.xcconfig at the repo root.
+// `#include?` does not fail when the file is missing.
+#include? "../../../Secrets.xcconfig"

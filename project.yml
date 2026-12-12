@@ -1,0 +1,58 @@
+name: CharliesFaith
+options:
+  bundleIdPrefix: com.charliesay
+  deploymentTarget:
+    iOS: "27.0"
+  createIntermediateGroups: true
+  developmentLanguage: en-GB
+packages:
+  FaithCore:
+    path: Packages/FaithCore
+targets:
+  CharliesFaith:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        # Stale copies: this code now lives in Packages/FaithCore/Sources/PrayerTiming.
+        # Kept out of the build until the files are deleted.
+        excludes:
+          - Features/Prayer/PrayerSession.swift
+          - Features/Prayer/VoiceDecision.swift
+          - Features/Prayer/VoicedTimeAccumulator.swift
+    dependencies:
+      - package: FaithCore
+        product: FaithCore
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Faith
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSMicrophoneUsageDescription: "Counts the minutes you pray aloud. Nothing is recorded or stored."
+        UIBackgroundModes: [audio]
+        # YouVersion App Key for NIV UK. Empty unless Secrets.xcconfig sets it (ticket 09).
+        YVPAppKey: $(YVP_APP_KEY)
+    configFiles:
+      Debug: App/Features/Reading/YouVersion.xcconfig
+      Release: App/Features/Reading/YouVersion.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.charliesay.faith
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+schemes:
+  CharliesFaith:
+    build:
+      targets:
+        CharliesFaith: all
+    test:
+      targets:
+        - package: FaithCore/FaithModelsTests
+        - package: FaithCore/DayPolicyTests
+        - package: FaithCore/PracticeGateTests
+        - package: FaithCore/ScriptureTests
+        - package: FaithCore/StudyTests
+        - package: FaithCore/PrayerTimingTests
