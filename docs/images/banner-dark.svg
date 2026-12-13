@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="340" viewBox="0 0 1280 340" role="img" aria-label="Sturdy Faith">
+  <rect width="1280" height="340" fill="#15130F"/>
+  <text x="80" y="92" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="17" letter-spacing="3.5" fill="#9A9184">A DAILY PRACTICE · iOS · ON-DEVICE</text>
+  <text x="76" y="182" font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-size="86" font-weight="600" fill="#ECE6DA">Sturdy Faith</text>
+  <g font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="17" letter-spacing="3" fill="#9A9184">
+    <text x="80" y="236"><tspan fill="#D08A6E">01</tspan> READ</text>
+    <text x="230" y="236"><tspan fill="#D08A6E">02</tspan> PRAY</text>
+    <text x="380" y="236"><tspan fill="#D08A6E">03</tspan> QUESTIONS</text>
+    <text x="590" y="236"><tspan fill="#D08A6E">04</tspan> RESPOND</text>
+  </g>
+  <rect x="830" y="70" width="3" height="176" fill="#D08A6E"/>
+  <text font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="24" fill="#ECE6DA">
+    <tspan x="858" y="110">Therefore everyone who hears</tspan>
+    <tspan x="858" y="142">these words of Mine and acts</tspan>
+    <tspan x="858" y="174">on them is like a wise man who</tspan>
+    <tspan x="858" y="206">built his house on the rock.</tspan>
+  </text>
+  <text x="860" y="244" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="15" letter-spacing="3" fill="#9A9184">MATTHEW 7:24  BSB</text>
+  <rect x="80" y="292" width="1120" height="1" fill="#2E2A23"/>
+</svg>
