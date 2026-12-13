@@ -1,4 +1,4 @@
-name: CharliesFaith
+name: SturdyFaith
 options:
   bundleIdPrefix: com.charliesay
   deploymentTarget:
@@ -9,7 +9,7 @@ packages:
   FaithCore:
     path: Packages/FaithCore
 targets:
-  CharliesFaith:
+  SturdyFaith:
     type: application
     platform: iOS
     sources:
@@ -44,10 +44,10 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
 schemes:
-  CharliesFaith:
+  SturdyFaith:
     build:
       targets:
-        CharliesFaith: all
+        SturdyFaith: all
     test:
       targets:
         - package: FaithCore/FaithModelsTests

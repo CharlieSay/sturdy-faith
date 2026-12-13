@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 @main
-struct CharliesFaithApp: App {
+struct SturdyFaithApp: App {
     @State private var store = AppStore()
 
     var body: some Scene {

@@ -1,6 +1,6 @@
 Status: ready-for-agent
 
-# Spec: charlies-faith v1
+# Spec: sturdy-faith v1
 
 Sources: `BRIEF.md` (decision log D1–D19), `PLAN.md`, `research/` (cited feasibility). Where this spec and those files disagree, this spec wins.
 
