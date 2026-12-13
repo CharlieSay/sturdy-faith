@@ -14,12 +14,6 @@ targets:
     platform: iOS
     sources:
       - path: App
-        # Stale copies: this code now lives in Packages/FaithCore/Sources/PrayerTiming.
-        # Kept out of the build until the files are deleted.
-        excludes:
-          - Features/Prayer/PrayerSession.swift
-          - Features/Prayer/VoiceDecision.swift
-          - Features/Prayer/VoicedTimeAccumulator.swift
     dependencies:
       - package: FaithCore
         product: FaithCore
@@ -52,7 +46,5 @@ schemes:
       targets:
         - package: FaithCore/FaithModelsTests
         - package: FaithCore/DayPolicyTests
-        - package: FaithCore/PracticeGateTests
         - package: FaithCore/ScriptureTests
-        - package: FaithCore/StudyTests
         - package: FaithCore/PrayerTimingTests

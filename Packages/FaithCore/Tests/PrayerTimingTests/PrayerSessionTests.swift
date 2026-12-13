@@ -134,3 +134,13 @@ struct PrayerSessionFlowTests {
         #expect(session.voicedSeconds == 1.5)
     }
 }
+
+@Test func timerWithoutMicrophone() {
+    let start = Date.now
+    let session = PrayerSession().listening(at: start, microphone: false)
+    #expect(!session.micIsLive)
+    #expect(!session.isCounting)
+    #expect(!session.hasPassed(at: start.addingTimeInterval(299)))
+    #expect(session.hasPassed(at: start.addingTimeInterval(300)))
+    #expect(session.voicedSeconds == 0)
+}

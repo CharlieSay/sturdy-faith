@@ -6,7 +6,7 @@ import SwiftUI
 /// Response text is private content: never log it.
 struct JournalView: View {
     @Query(
-        filter: #Predicate<PracticeRecord> { $0.readAt != nil || $0.responseAcceptedAt != nil },
+        filter: #Predicate<PracticeRecord> { $0.readAt != nil || $0.prayerElapsedSeconds > 0 || $0.responseAcceptedAt != nil },
         sort: \PracticeRecord.dayID,
         order: .reverse
     )
@@ -20,7 +20,7 @@ struct JournalView: View {
                 header
                     .listRowSeparator(.hidden, edges: .top)
                 if days.isEmpty {
-                    Text("Nothing here yet. Each day you read or write a response shows up here.")
+                    Text("Nothing here yet. Each day you read, pray or respond shows up here.")
                         .font(.footnote)
                         .foregroundStyle(Theme.muted)
                 }
@@ -61,10 +61,10 @@ private struct JournalRow: View {
             HStack {
                 Text(DayLabel.text(for: record.dayID, currentYear: currentYear)).sectionLabel()
                 Spacer()
-                Text(record.completedAt == nil ? "\(record.stepsDone) / 4" : "done")
+                Text(record.completedAt == nil ? "\(record.stepsDone) / 3" : "done")
                     .sectionLabel(record.completedAt == nil ? Theme.muted : Theme.accent)
             }
-            Text(record.readReference ?? "No passage read")
+            Text(record.passageLabel ?? "No passage read")
                 .font(Theme.serif(.title3))
                 .foregroundStyle(record.readReference == nil ? Theme.muted : Theme.ink)
             if let response = record.responseText, record.responseAcceptedAt != nil {

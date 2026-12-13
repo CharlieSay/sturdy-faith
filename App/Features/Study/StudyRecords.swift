@@ -1,5 +1,5 @@
+// Keep the original local schema so upgrading never drops earlier study notes.
 import Foundation
-import Study
 import SwiftData
 
 /// A lesson Charlie ticked by hand. Self-reported: nothing is read from TheosU.
@@ -46,18 +46,6 @@ final class StudySessionRecord {
         self.willApply = answers.willApply
     }
 
-    /// A plain value copy for the Study package (recall questions).
-    var note: StudyNote {
-        StudyNote(
-            id: "\(courseID)-\(startedAt.timeIntervalSince1970)",
-            lessonNumber: lessonNumber,
-            writtenAt: savedAt,
-            mainClaim: mainClaim,
-            supportingScripture: supportingScripture,
-            stillQuestion: stillQuestion,
-            willApply: willApply
-        )
-    }
 }
 
 /// The four prompts' answers while they are being written.
@@ -66,19 +54,4 @@ struct SessionAnswers: Equatable, Sendable {
     var supportingScripture = ""
     var stillQuestion = ""
     var willApply = ""
-}
-
-extension LessonTick {
-    /// Ticks a lesson if it isn't ticked already. Returns whether a tick was added.
-    @MainActor
-    @discardableResult
-    static func tick(_ lesson: Int, course: StudyCourse, at now: Date, in context: ModelContext) throws -> Bool {
-        let courseID = course.id
-        let descriptor = FetchDescriptor<LessonTick>(
-            predicate: #Predicate { $0.courseID == courseID && $0.lessonNumber == lesson }
-        )
-        guard try context.fetch(descriptor).isEmpty else { return false }
-        context.insert(LessonTick(courseID: courseID, lessonNumber: lesson, tickedAt: now))
-        return true
-    }
 }

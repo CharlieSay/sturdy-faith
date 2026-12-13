@@ -24,9 +24,6 @@ final class PrayerController {
     private(set) var notice: PrayerNotice?
     private(set) var saveFailing = false
     private(set) var detector: VoiceDetector?
-    #if DEBUG
-    let debugLog = ClassifierDebugLog()
-    #endif
 
     @ObservationIgnored private let record: PracticeRecord
     @ObservationIgnored private let meter = VoiceMeter()
@@ -59,10 +56,16 @@ final class PrayerController {
             notice = .micDenied
             return
         }
-        guard session.phase != .listening, startMeter() else { return }
+        guard !Task.isCancelled, session.phase != .timer, session.phase != .listening, startMeter() else { return }
         notice = nil
         session = session.listening(at: .now)
         refreshOtherAudio()
+        beginLoops()
+    }
+
+    func startTimer() {
+        notice = nil
+        session = session.listening(at: .now, microphone: false)
         beginLoops()
     }
 
@@ -76,7 +79,7 @@ final class PrayerController {
     /// after Charlie has left (the restart paths require `.listening` or `.interrupted`).
     func finish() {
         let stopped: PrayerSession.Phase = switch session.phase {
-        case .listening, .interrupted: .paused
+        case .listening, .timer, .interrupted: .paused
         case .idle, .paused, .awaitingResume: session.phase
         }
         halt(stopped, deactivate: true)
@@ -107,10 +110,6 @@ final class PrayerController {
             restartIfListening()
         case .otherAudioMayHaveChanged:
             refreshOtherAudio()
-        #if DEBUG
-        case .debug(let snapshot):
-            debugLog.append(snapshot)
-        #endif
         }
     }
 

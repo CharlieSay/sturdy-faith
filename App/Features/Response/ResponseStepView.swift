@@ -1,87 +1,67 @@
 import FaithModels
-import PracticeGate
+import Scripture
 import SwiftData
 import SwiftUI
 
-/// One line on today's passage. Checked for length, that it refers to the passage,
-/// and that it isn't a repeat of the last 14 days. Never logged.
 struct ResponseStepView: View {
     let record: PracticeRecord
+    let day: PracticeDay
+    let passage: Passage
 
     @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var draft = ""
     @State private var reason: String?
     @FocusState private var focused: Bool
 
-    private var accepted: Bool { record.responseAcceptedAt != nil }
-
     var body: some View {
-        Form {
-            Section {
-                if accepted, let text = record.responseText {
-                    Text(text)
-                        .font(Theme.serif(.title3))
-                        .foregroundStyle(Theme.ink)
-                } else {
-                    TextField("One line on today's passage", text: $draft)
-                        .font(Theme.serif(.title3))
-                        .focused($focused)
-                        .submitLabel(.done)
-                        .onSubmit(check)
-                        .onChange(of: draft) { reason = nil }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                Text(record.passageLabel ?? passage.reference.description).sectionLabel()
+                if let verse = passage.verses.first(where: { $0.number == record.verseNumber }) {
+                    Text(verse.text).font(Theme.serif(.title3).italic()).lineSpacing(5)
+                    Text(passage.translation == .bsb ? "BSB" : "NIV UK").sectionLabel()
                 }
-            } header: {
-                Text(record.readReference ?? "Today's passage").sectionLabel()
-            } footer: {
-                if let reason {
-                    Text(reason)
-                } else if accepted {
-                    Text("Done for today")
-                } else {
-                    Text("Say what stood out to you, in your own words.")
-                }
+                Hairline()
+                Text("What will you do today?").font(Theme.serif(.title2, weight: .semibold))
+                TextField("One thing I’ll do…", text: $draft, axis: .vertical)
+                    .font(Theme.serif(.title3))
+                    .focused($focused)
+                    .onChange(of: draft) { reason = nil }
+                if let reason { Text(reason).foregroundStyle(Theme.accent) }
+                Button("Save response", action: save)
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            .paperRow()
-
-            if !accepted {
-                Section {
-                    Button("Check response", action: check)
-                        .buttonStyle(PrimaryButtonStyle())
-                }
-                .paperRow()
-                .listRowSeparator(.hidden)
-            }
+            .foregroundStyle(Theme.ink)
+            .padding(Theme.margin)
         }
-        .listStyle(.plain)
         .paperScreen()
         .toolbar(.hidden, for: .tabBar)
-        .navigationTitle("Response")
+        .navigationTitle("Respond")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { focused = !accepted }
+        .onAppear { focused = true }
     }
 
-    private func check() {
-        let responseContext: ResponseContext
+    private func save() {
+        guard record.responseAcceptedAt == nil else { return }
+        let start = day.adding(days: -14, in: PracticeClock.timeZone).id
+        let end = day.id
+        let history = FetchDescriptor<PracticeRecord>(predicate: #Predicate {
+            $0.dayID >= start && $0.dayID < end
+        })
         do {
-            responseContext = try ResponseInputs.context(for: record, in: context)
+            let recent = try context.fetch(history).compactMap(\.responseText)
+            let line = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+            reason = Response.problem(line, in: passage, recent: recent)
+            guard reason == nil else { return }
+            let now = Date.now
+            record.responseText = line
+            record.responseAcceptedAt = now
+            try record.save(at: now, in: context)
+            dismiss()
         } catch {
-            let unknownDay = error == .unknownDay
-            reason = unknownDay ? "Couldn't open today's practice." : "Couldn't load today's passage."
-            return
-        }
-        let verdict = ResponseCheck.verdict(
-            draft,
-            context: responseContext,
-            semanticSimilarity: EmbeddingSimilarity.make()
-        )
-        reason = verdict.reason
-        guard verdict.passed else { return }
-        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        do {
-            try record.pass(.response(text: text), at: .now, in: context)
-            focused = false
-        } catch {
-            reason = "Couldn't save your response. It's still here, so try again in a moment."
+            reason = "Couldn’t save your response. Try again."
         }
     }
 }

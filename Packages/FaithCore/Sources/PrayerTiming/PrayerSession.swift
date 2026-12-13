@@ -1,5 +1,4 @@
 import Foundation
-import PracticeGate
 
 /// Pure. The prayer step's state: phase, wall-clock elapsed time and voiced seconds.
 ///
@@ -10,7 +9,7 @@ import PracticeGate
 /// - Elapsed time keeps running while other audio plays (praying over worship music still counts
 ///   towards the 5 minutes); only the voice evidence pauses.
 /// - Interruptions stop the clock and keep everything so far.
-/// - The step passes by `PrayerCheck` (PracticeGate), the one home of the 5-minute rule.
+/// - Only elapsed prayer time counts towards the five minutes.
 ///
 /// Every transition returns a new value.
 public struct PrayerSession: Sendable, Equatable {
@@ -19,6 +18,7 @@ public struct PrayerSession: Sendable, Equatable {
         case idle
         /// Mic live, clock running.
         case listening
+        case timer
         /// Charlie paused.
         case paused
         /// A call, Siri or alarm took the audio session. Waiting for the system.
@@ -53,26 +53,26 @@ public struct PrayerSession: Sendable, Equatable {
 
     /// Judged on whole seconds, exactly as the stored record is judged.
     public func hasPassed(at now: Date) -> Bool {
-        PrayerCheck.verdict(elapsedSeconds: Int(elapsed(at: now))).passed
+        remaining(at: now) == 0
     }
 
     /// Seconds still to pray before the step passes. Zero once passed.
     public func remaining(at now: Date) -> TimeInterval {
-        max(0, TimeInterval(PrayerCheck.minimumSeconds) - elapsed(at: now))
+        max(0, 300 - elapsed(at: now))
     }
 
     /// Start, resume after a pause, or resume after an interruption.
-    public func listening(at now: Date) -> PrayerSession {
-        guard phase != .listening else { return self }
+    public func listening(at now: Date, microphone: Bool = true) -> PrayerSession {
+        guard runningSince == nil else { return self }
         var next = self
-        next.phase = .listening
+        next.phase = microphone ? .listening : .timer
         next.runningSince = now
         return next
     }
 
     /// Stops the clock and moves to a non-listening phase, keeping everything so far.
     public func halted(_ phase: Phase, at now: Date) -> PrayerSession {
-        precondition(phase != .listening, "Use listening(at:) to start")
+        precondition(phase != .listening && phase != .timer, "Use listening(at:) to start")
         var next = self
         next.elapsedBefore = elapsed(at: now)
         next.runningSince = nil

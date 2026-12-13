@@ -54,9 +54,6 @@ private struct PrayerStepScreen: View {
             PrayerListGlance()
             Spacer(minLength: 0)
             controls
-            #if DEBUG
-            ClassifierDebugList(log: controller.debugLog)
-            #endif
         }
         .padding(.horizontal, Theme.margin)
         .padding(.vertical)
@@ -95,6 +92,10 @@ private struct PrayerStepScreen: View {
             }
             .buttonStyle(PrimaryButtonStyle())
 
+            if controller.notice != nil {
+                Button("Continue without microphone") { controller.startTimer() }
+                    .buttonStyle(OutlineButtonStyle())
+            }
             if controller.session.phase != .idle {
                 Button("Finish") {
                     controller.finish()
@@ -110,7 +111,7 @@ private struct PrayerStepScreen: View {
     private var primaryTitle: String {
         switch controller.session.phase {
         case .idle: "Start"
-        case .listening: "Pause"
+        case .timer, .listening: "Pause"
         case .paused, .interrupted, .awaitingResume: "Resume"
         }
     }
@@ -123,7 +124,7 @@ private struct PrayerStepScreen: View {
     private var statusMessage: String? {
         switch controller.notice {
         case .micDenied:
-            return "Microphone access is off. Turn it on in Settings > Privacy & Security > Microphone."
+            return "Microphone access is off. You can still use the timer."
         case .micFailed:
             return "Couldn't start the microphone. Try again."
         case nil:
@@ -131,6 +132,7 @@ private struct PrayerStepScreen: View {
         }
         if controller.saveFailing { return "Not saved yet. It'll keep trying." }
         switch controller.session.phase {
+        case .timer: return "Timer only"
         case .idle:
             return "Pray aloud. Nothing is recorded or stored, only how long a voice is heard."
         case .listening:
@@ -148,7 +150,7 @@ private struct PrayerStepScreen: View {
 
     private func primaryAction() {
         switch controller.session.phase {
-        case .listening:
+        case .timer, .listening:
             controller.pauseTapped()
         case .idle, .paused, .interrupted, .awaitingResume:
             // From .interrupted this is a manual resume, in case the system never recommends one.

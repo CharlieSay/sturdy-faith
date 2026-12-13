@@ -5,8 +5,7 @@
   <g font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="17" letter-spacing="3" fill="#7A7266">
     <text x="80" y="236"><tspan fill="#7A2E24">01</tspan> READ</text>
     <text x="230" y="236"><tspan fill="#7A2E24">02</tspan> PRAY</text>
-    <text x="380" y="236"><tspan fill="#7A2E24">03</tspan> QUESTIONS</text>
-    <text x="590" y="236"><tspan fill="#7A2E24">04</tspan> RESPOND</text>
+    <text x="380" y="236"><tspan fill="#7A2E24">03</tspan> RESPOND</text>
   </g>
   <rect x="830" y="70" width="3" height="176" fill="#7A2E24"/>
   <text font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif" font-style="italic" font-size="24" fill="#1F1B16">

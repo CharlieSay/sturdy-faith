@@ -6,8 +6,7 @@ import SoundAnalysis
 /// Turns live microphone buffers into `VoiceWindow` decisions, off the main actor.
 ///
 /// Privacy: each buffer is copied, analysed in memory and dropped. Nothing is written, stored,
-/// sent or transcribed. Only window times and a voiced flag leave this type (plus, in DEBUG
-/// builds, classifier labels for the on-screen list).
+/// sent or transcribed. Only window times and a voiced flag leave this type.
 ///
 /// Concurrency: every mutable property is read and written only on `queue` (SoundAnalysis asks
 /// for `analyze` calls to be serialised on a dedicated queue and kept off the real-time thread).
@@ -101,10 +100,6 @@ final class VoiceAnalysisPipeline: @unchecked Sendable {
             voiced: voiced
         )
         continuation.yield(.window(window))
-        #if DEBUG
-        let score = LabelScore(label: String(format: "level %.0f dB", level), confidence: 1)
-        continuation.yield(.debug(ClassifierSnapshot(top: [score], voiced: voiced, detector: .energyFallback)))
-        #endif
     }
 
     /// The classifier reported an error. Switch to the energy fallback for the rest of this run.
@@ -152,10 +147,6 @@ private final class ClassifierObserver: NSObject, SNResultsObserving, Sendable {
             voiced: voiced
         )
         continuation.yield(.window(window))
-        #if DEBUG
-        let top = result.classifications.prefix(3).map { LabelScore(label: $0.identifier, confidence: $0.confidence) }
-        continuation.yield(.debug(ClassifierSnapshot(top: Array(top), voiced: voiced, detector: .classifier)))
-        #endif
     }
 
     func request(_ request: any SNRequest, didFailWithError error: any Error) {

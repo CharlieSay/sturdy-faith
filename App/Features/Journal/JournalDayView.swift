@@ -11,7 +11,7 @@ struct JournalDayView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(DayLabel.text(for: record.dayID, currentYear: currentYear)).sectionLabel()
-                    Text(record.readReference ?? "No passage read")
+                    Text(record.passageLabel ?? "No passage read")
                         .font(Theme.serif(.largeTitle, weight: .semibold))
                         .foregroundStyle(Theme.ink)
                 }
@@ -46,7 +46,6 @@ struct JournalDayView: View {
         [
             .init(title: "Read", passedAt: record.readAt, detail: nil),
             .init(title: "Pray", passedAt: record.prayerPassedAt, detail: prayerDetail),
-            .init(title: "Questions", passedAt: record.questionsPassedAt, detail: nil),
             .init(title: "Response", passedAt: record.responseAcceptedAt, detail: nil),
         ]
     }

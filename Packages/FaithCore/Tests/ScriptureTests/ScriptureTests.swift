@@ -59,7 +59,8 @@ struct BSBTests {
         #expect(passage.verses.count == verseCount)
         #expect(passage.verses.map(\.number) == Array(1...verseCount))
         if let firstOrLast {
-            #expect([passage.verses.first?.text, passage.verses.last?.text].contains(firstOrLast))
+            let endpoints = [passage.verses.first?.text, passage.verses.last?.text]
+            #expect(endpoints.contains(firstOrLast))
         }
     }
 

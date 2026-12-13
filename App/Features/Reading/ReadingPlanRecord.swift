@@ -56,12 +56,15 @@ extension ReadingPlanRecord {
 @MainActor
 enum ReadingProgress {
     /// Marks `day`'s chapter read on both the practice record and the plan, then saves.
-    static func markRead(_ record: PracticeRecord, day: PracticeDay, context: ModelContext, now: Date) throws {
+    static func markRead(_ record: PracticeRecord, verse: Int, day: PracticeDay, context: ModelContext, now: Date) throws {
         let plan = try ReadingPlanRecord.current(in: context)
         let position = ReadingPlan.position(on: day, state: plan.state)
         let reference = try ReadingPlan.reference(for: position)
         plan.store(ReadingPlan.markRead(on: day, state: plan.state))
-        try record.pass(.read(reference: reference.description), at: now, in: context)
+        record.verseNumber = verse
+        record.readReference = reference.description
+        record.readAt = now
+        try record.save(at: now, in: context)
     }
 
     /// Starts `bookCode` at `chapter`, then saves. Once `record`'s passage has been read or its

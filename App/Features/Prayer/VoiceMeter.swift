@@ -21,9 +21,6 @@ enum VoiceMeterEvent: Sendable {
     case mediaServicesReset
     /// Route changed or another app's primary audio started/stopped. Re-check other audio.
     case otherAudioMayHaveChanged
-    #if DEBUG
-    case debug(ClassifierSnapshot)
-    #endif
 }
 
 enum VoiceMeterError: Error {
